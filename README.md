@@ -4,7 +4,7 @@ Select a region on a Wayland desktop and copy its text, not its image. Noctalia 
 
 ## Requirements
 
-- Noctalia running on Wayland, with support for `noctalia msg screenshot-region --pipe-command`
+- Noctalia 5.4.0 or newer running on a Wayland compositor that supports Noctalia screen capture
 - Python 3.8 or newer
 - Tesseract OCR and the language data for the languages you want
 - `wl-copy` (the `wl-clipboard` package)
@@ -22,7 +22,7 @@ install -m 755 noctalia-screenshot-to-text "$HOME/.local/bin/noctalia-screenshot
 "$HOME/.local/bin/noctalia-screenshot-to-text"
 ```
 
-Select a region when the overlay opens, or press Escape to cancel. English is the default. Add `--language eng+por` for English and Portuguese or run `tesseract --list-langs` to see which codes you can use. An optional `--tessdata-dir` works with custom language data.
+Select a region when the overlay opens, or press Escape to cancel. English is the default. Add `--language eng+por` for English and Portuguese or run `tesseract --list-langs` to see which codes you can use. Use `--tessdata-dir` for custom language data. Set `SCREEN_OCR_LANG` or `SCREEN_OCR_TESSDATA` to change the defaults for repeated use.
 
 ## Add a keyboard shortcut (optional)
 
@@ -48,7 +48,7 @@ Choose a key combination that is not already in use.
 "$HOME/.local/bin/noctalia-screenshot-to-text" --print-only < example.png
 ```
 
-That prints the text without touching your clipboard. Empty selections or images with no readable text do not replace the clipboard. OCR works best with legible, high-contrast text.
+That prints the text without touching your clipboard. Empty selections or images with no readable text do not replace the clipboard. OCR works best with legible, high-contrast text. If the region picker does not open, run the launcher from a terminal to see any error returned by Noctalia.
 
 ## Uninstall
 

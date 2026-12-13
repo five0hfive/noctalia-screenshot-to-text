@@ -23,18 +23,23 @@ def notify(message):
 def options(args):
     opts = ["--language=" + args.language]
     if args.tessdata_dir:
-        opts += ["--tessdata-dir=" + str(Path(args.tessdata_dir).expanduser().resolve())]
+        opts += ["--tessdata-dir=" + args.tessdata_dir]
     return opts
 
 
 def select_region(args):
     command = shlex.join([sys.executable, str(Path(__file__).resolve()),
                           "--from-stdin", *options(args)])
-    return subprocess.run(
+    result = subprocess.run(
         ["noctalia", "msg", "screenshot-region", "--format", "png", "--no-save-to-file",
          "--no-copy-to-clipboard", "--pipe-to-command", "--no-annotate", "--no-show-cursor",
          "--no-remember-last-region", "--pipe-command", command], check=False
-    ).returncode
+    )
+    if result.returncode:
+        print(f"Screenshot to Text: Noctalia capture request failed (exit {result.returncode}).",
+              file=sys.stderr)
+        notify("Couldn't start a screenshot. Check that Noctalia is running and supports region capture.")
+    return result.returncode
 
 
 def recognize(args, image):
@@ -80,8 +85,10 @@ def main():
                         help="Read a PNG from stdin and print its text without touching the clipboard.")
     args = parser.parse_args()
     try:
+        if args.tessdata_dir:
+            args.tessdata_dir = str(Path(args.tessdata_dir).expanduser().absolute())
         return process_image(args) if args.from_stdin or args.print_only else select_region(args)
-    except (OSError, ValueError, subprocess.SubprocessError) as error:
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         print(f"Screenshot to Text: {error}", file=sys.stderr)
         if not args.print_only:
             notify("Couldn't complete OCR. Check the dependencies and language data.")
