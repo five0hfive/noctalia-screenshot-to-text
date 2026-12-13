@@ -57,6 +57,10 @@ assert {'--pipe-to-command', '--no-save-to-file', '--no-copy-to-clipboard',
 if os.environ.get('TEST_CAPTURE_FAILURE'):
     print('Noctalia is unavailable', file=sys.stderr)
     sys.exit(17)
+# Noctalia waits for another action when region confirmation is enabled.
+if os.environ.get('TEST_CONFIRM_REGION') and '--no-confirm-region' not in args:
+    Path(os.environ['TEST_ROOT'], 'region-confirmation').touch()
+    sys.exit(0)
 if not os.environ.get('TEST_CANCEL'):
     sys.exit(subprocess.run(['/bin/sh', '-c', args[args.index('--pipe-command')+1]],
                            input=b'\\x89PNG\\r\\n\\x1a\\n').returncode)
@@ -87,6 +91,13 @@ if not os.environ.get('TEST_CANCEL'):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.root / 'clipboard').read_text(), 'Olá')
         self.assertIn(repr(str(self.dataset)), (self.root / 'ocr-args.txt').read_text())
+
+    def test_ocr_selection_bypasses_global_confirmation(self):
+        self.env['TEST_CONFIRM_REGION'] = '1'
+        result = self.cli()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.root / 'region-confirmation').exists())
+        self.assertEqual((self.root / 'clipboard').read_text(), 'Olá')
 
     def test_capture_failure_reports_to_shortcut_user(self):
         self.env['TEST_CAPTURE_FAILURE'] = '1'

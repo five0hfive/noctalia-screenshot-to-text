@@ -22,7 +22,7 @@ install -m 755 noctalia-screenshot-to-text "$HOME/.local/bin/noctalia-screenshot
 "$HOME/.local/bin/noctalia-screenshot-to-text"
 ```
 
-Select a region when the overlay opens, or press Escape to cancel. English is the default. Add `--language eng+por` for English and Portuguese or run `tesseract --list-langs` to see which codes you can use. Use `--tessdata-dir` for custom language data. Set `SCREEN_OCR_LANG` or `SCREEN_OCR_TESSDATA` to change the defaults for repeated use.
+Select a region when the overlay opens, or press Escape to cancel. This shortcut skips Noctalia’s region confirmation step so it only sends the selected image to OCR. It does not change confirmation for your regular screenshot shortcut. English is the default. Add `--language eng+por` for English and Portuguese or run `tesseract --list-langs` to see which codes you can use. Use `--tessdata-dir` for custom language data. Set `SCREEN_OCR_LANG` or `SCREEN_OCR_TESSDATA` to change the defaults for repeated use.
 
 ## Add a keyboard shortcut (optional)
 

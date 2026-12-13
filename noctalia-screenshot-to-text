@@ -33,7 +33,7 @@ def select_region(args):
     result = subprocess.run(
         ["noctalia", "msg", "screenshot-region", "--format", "png", "--no-save-to-file",
          "--no-copy-to-clipboard", "--pipe-to-command", "--no-annotate", "--no-show-cursor",
-         "--no-remember-last-region", "--pipe-command", command], check=False
+         "--no-remember-last-region", "--no-confirm-region", "--pipe-command", command], check=False
     )
     if result.returncode:
         print(f"Screenshot to Text: Noctalia capture request failed (exit {result.returncode}).",
