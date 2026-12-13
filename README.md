@@ -10,7 +10,7 @@ Select a region on a Wayland desktop and copy its text, not its image. Noctalia 
 - `wl-copy` (the `wl-clipboard` package)
 - Optional: `notify-send` and a notification daemon for visual feedback
 
-Install these using your distribution's package manager. On Arch, the relevant packages are `python`, `tesseract`, `tesseract-data-eng`, `wl-clipboard`, and optionally `libnotify`. For Portuguese install `tesseract-data-por` as well. Distribution package names can differ. This repository does not bundle Noctalia, OCR language data, or icons.
+Install these using your distribution's package manager. On Arch, the relevant packages are `python`, `tesseract`, `tesseract-data-eng`, `wl-clipboard`, and optionally `libnotify`. For Portuguese install `tesseract-data-por` as well. Distribution package names can differ.
 
 ## Install
 
@@ -40,7 +40,7 @@ For a Hyprland config using the older `hyprland.conf` format:
 bind = SUPER SHIFT, Print, exec, "$HOME/.local/bin/noctalia-screenshot-to-text"
 ```
 
-Keep your existing plain Print key binding. Check that the chosen shortcut is not already in use.
+Choose a key combination that is not already in use.
 
 ## Test without capturing your screen
 
