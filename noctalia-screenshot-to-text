@@ -52,6 +52,9 @@ def recognize(args, image):
         argv += ["--tessdata-dir", args.tessdata_dir]
     argv += ["-l", args.language, "--psm", "6", "-c", "preserve_interword_spaces=1"]
     proc = subprocess.run(argv, input=image, capture_output=True, timeout=32)
+    # Tesseract can report success when only some requested models load.
+    if any(line.startswith(b"Failed loading language ") for line in proc.stderr.splitlines()):
+        raise ValueError("A requested language model could not be loaded. Check tesseract --list-langs.")
     if proc.returncode:
         raise ValueError("Tesseract failed. Check your language data with tesseract --list-langs.")
     return proc.stdout.decode("utf-8").strip()

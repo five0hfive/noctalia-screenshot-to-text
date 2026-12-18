@@ -34,6 +34,8 @@ Path(os.environ['TEST_ROOT'], 'ocr-args.txt').write_text(repr(sys.argv[1:]))
 if '--tessdata-dir' in sys.argv and not Path(sys.argv[sys.argv.index('--tessdata-dir')+1]).is_dir():
     sys.exit(1)
 assert sys.stdin.buffer.read().startswith(b'\\x89PNG\\r\\n\\x1a\\n')
+if os.environ.get('TEST_PARTIAL_LANGUAGE_LOAD'):
+    print("Failed loading language 'missing'", file=sys.stderr)
 print(os.environ.get('TEST_OCR_RESULT', 'Olá'))
 """)
         self.helper("wl-copy", """
@@ -98,6 +100,15 @@ if not os.environ.get('TEST_CANCEL'):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse((self.root / 'region-confirmation').exists())
         self.assertEqual((self.root / 'clipboard').read_text(), 'Olá')
+
+    def test_partial_language_load_does_not_replace_clipboard(self):
+        self.env['TEST_PARTIAL_LANGUAGE_LOAD'] = '1'
+        previous = self.root / 'clipboard'
+        previous.write_text('existing')
+        result = self.cli('--from-stdin', '--language', 'por+missing', data=PNG)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(b'requested language model', result.stderr)
+        self.assertEqual(previous.read_text(), 'existing')
 
     def test_capture_failure_reports_to_shortcut_user(self):
         self.env['TEST_CAPTURE_FAILURE'] = '1'
